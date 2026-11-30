@@ -19,9 +19,12 @@ export default async function handler(req, res) {
 
   try {
     await client.connect();
-    const result = await client.query("SELECT * FROM users WHERE id = $1", [
-      userId,
-    ]);
+
+    const result = await client.query({
+      name: "get-user-by-id",
+      text: "SELECT * FROM users WHERE id = $1",
+      values: [userId],
+    });
 
     res.status(200).json({ user: result.rows[0] });
   } catch (error) {
