@@ -11,11 +11,14 @@ export default async function handler(req, res) {
     password: process.env.DB_PASSWORD,
   });
 
-  await client.connect();
+  const userId = Number(req.query.id);
 
-  const userId = req.query.id;
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    return res.status(400).json({ error: "Invalid user ID" });
+  }
 
   try {
+    await client.connect();
     const result = await client.query("SELECT * FROM users WHERE id = $1", [
       userId,
     ]);
